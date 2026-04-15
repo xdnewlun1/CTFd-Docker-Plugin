@@ -1,0 +1,106 @@
+{% extends "admin/challenges/create.html" %}
+{% block category %}
+<div class="form-group">
+    <label>
+        Category:<br>
+        <small class="form-text text-muted">
+            The category of your challenge
+        </small>
+    </label>
+    <input type="text" class="form-control" name="category" placeholder="Enter challenge category">
+</div>
+<div class="form-group">
+    <label>Challenge Mode:</label>
+    <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="docker_mode" id="mode_single" value="single" checked>
+        <label class="form-check-label" for="mode_single">Single Image</label>
+    </div>
+    <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="docker_mode" id="mode_compose" value="compose">
+        <label class="form-check-label" for="mode_compose">Compose Stack</label>
+    </div>
+</div>
+<div class="form-group" id="single_image_group">
+    <label for="DockerImage" id='dockerimage_label'>Docker Image:
+        <i class="far fa-question-circle text-muted cursor-help" data-toggle="tooltip" data-placement="right" title="The docker image for your challenge"></i>
+    </label>
+    <select id="dockerimage_select" name="docker_image" class="form-control" required></select>
+</div>
+<div class="form-group" id="compose_group" style="display:none;">
+    <label for="compose_content">Docker Compose YAML:
+        <i class="far fa-question-circle text-muted cursor-help" data-toggle="tooltip" data-placement="right"
+           title="Paste a docker-compose.yml. Services with 'ports:' will be exposed to the player. Services without ports are internal only."></i>
+    </label>
+    <textarea id="compose_content" name="compose_content" class="form-control" rows="15"
+              style="font-family: monospace; font-size: 12px;"
+              placeholder="services:
+  web:
+    image: nginx:latest
+    ports:
+      - '80:80'
+  db:
+    image: mariadb:10.11
+    environment:
+      MARIADB_ROOT_PASSWORD: secret"></textarea>
+</div>
+
+<details class="form-group" style="margin-top:1em;">
+    <summary style="cursor:pointer;"><strong>Resource limits (optional — blank = inherit plugin defaults)</strong></summary>
+    <div class="form-row" style="margin-top:0.5em;">
+        <div class="form-group col-md-4">
+            <label for="memory_mb">Memory (MB)</label>
+            <input class="form-control" type="number" min="16" max="16384" name="memory_mb" id="memory_mb" placeholder="e.g. 256" />
+        </div>
+        <div class="form-group col-md-4">
+            <label for="cpu_percent">CPU %</label>
+            <input class="form-control" type="number" min="1" max="800" name="cpu_percent" id="cpu_percent" placeholder="e.g. 50" />
+        </div>
+        <div class="form-group col-md-4">
+            <label for="pids_limit">PIDs limit</label>
+            <input class="form-control" type="number" min="16" max="16384" name="pids_limit" id="pids_limit" placeholder="e.g. 256" />
+        </div>
+    </div>
+    <div class="form-check">
+        <input class="form-check-input" type="checkbox" name="readonly_rootfs" id="readonly_rootfs" value="true" />
+        <label class="form-check-label" for="readonly_rootfs">Read-only root filesystem (adds tmpfs on /tmp, /run)</label>
+    </div>
+    <div class="form-check">
+        <input class="form-check-input" type="checkbox" name="network_internal" id="network_internal" value="true" />
+        <label class="form-check-label" for="network_internal">Internal network only — compose challenges only; no internet egress</label>
+    </div>
+</details>
+
+<details class="form-group" style="margin-top:1em;">
+    <summary style="cursor:pointer;"><strong>Dynamic flag (optional — off by default)</strong></summary>
+    <p class="text-muted" style="margin-top:0.5em;"><small>
+        If enabled, a unique flag is derived per team/user and injected into the container as an
+        environment variable. <strong>Static flags on this challenge will be ignored</strong> while
+        dynamic flags are on. Toggle off to return to static flags — nothing is lost.
+    </small></p>
+    <div class="form-check">
+        <input class="form-check-input" type="checkbox" name="dynamic_flag_enabled" id="dynamic_flag_enabled" value="true" />
+        <label class="form-check-label" for="dynamic_flag_enabled">Enable dynamic flag for this challenge</label>
+    </div>
+    <div class="form-row" style="margin-top:0.5em;">
+        <div class="form-group col-md-3">
+            <label for="dynamic_flag_prefix">Prefix</label>
+            <input class="form-control" type="text" maxlength="64" name="dynamic_flag_prefix" id="dynamic_flag_prefix" placeholder="CTF{" />
+        </div>
+        <div class="form-group col-md-3">
+            <label for="dynamic_flag_suffix">Suffix</label>
+            <input class="form-control" type="text" maxlength="16" name="dynamic_flag_suffix" id="dynamic_flag_suffix" placeholder="}" />
+        </div>
+        <div class="form-group col-md-3">
+            <label for="dynamic_flag_length">Length (hex chars)</label>
+            <input class="form-control" type="number" min="16" max="128" name="dynamic_flag_length" id="dynamic_flag_length" placeholder="32" />
+        </div>
+        <div class="form-group col-md-3">
+            <label for="dynamic_flag_env_name">Env-var name</label>
+            <input class="form-control" type="text" maxlength="64" name="dynamic_flag_env_name" id="dynamic_flag_env_name" placeholder="FLAG" />
+        </div>
+    </div>
+</details>
+{% endblock %}
+{% block type %}
+<input type="hidden" name="type" value="docker" id="chaltype">
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends 'admin/base.html' %}
+{% block content %}
+<div class="jumbotron">
+    <div class="container">
+        <h1>Docker Audit</h1>
+        <p class="lead">Append-only record of every start, stop, revert, nuke, reap, and config save.</p>
+    </div>
+</div>
+<div class="container">
+    {% if rows %}
+    <table class="table table-striped table-sm">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Time</th>
+                <th>Actor</th>
+                <th>Action</th>
+                <th>Challenge</th>
+                <th>Instance</th>
+                <th>Stack</th>
+                <th>Host</th>
+                <th>IP</th>
+                <th>User-Agent</th>
+                <th>Details</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in rows %}
+            <tr>
+                <td>{{ r.id }}</td>
+                <td style="white-space:nowrap;">{{ r.timestamp | datetimeformat }}</td>
+                <td>{{ r.actor }}</td>
+                <td><code>{{ r.action }}</code></td>
+                <td>{{ r.challenge or '' }}</td>
+                <td style="font-family:monospace; font-size:0.85em;">{{ (r.instance_id or '') | truncate(12, True, '') }}</td>
+                <td style="font-family:monospace; font-size:0.85em;">{{ (r.stack_id or '') | truncate(16, True, '') }}</td>
+                <td>{{ r.host or '' }}</td>
+                <td style="font-family:monospace; font-size:0.85em;">{{ r.ip or '' }}</td>
+                <td style="font-size:0.8em;">{{ (r.user_agent or '') | truncate(48, True, '') }}</td>
+                <td style="font-size:0.85em;">{{ r.details or '' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <nav>
+        <ul class="pagination">
+            {% if page > 1 %}
+            <li class="page-item"><a class="page-link" href="?page={{ page - 1 }}">Previous</a></li>
+            {% endif %}
+            <li class="page-item disabled"><span class="page-link">Page {{ page }} ({{ total }} total)</span></li>
+            {% if page * per_page < total %}
+            <li class="page-item"><a class="page-link" href="?page={{ page + 1 }}">Next</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% else %}
+    <h3 class="text-center">No audit entries yet.</h3>
+    {% endif %}
+</div>
+{% endblock content %}
